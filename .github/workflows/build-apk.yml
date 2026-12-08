@@ -1,0 +1,53 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Capacitor Android Project
+        run: |
+          npm install
+          npx cap init "FormatingV" "com.formatingv.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Permissions, Portrait & Fullscreen
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          STYLES="android/app/src/main/res/values/styles.xml"
+          sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <application android:requestLegacyExternalStorage="true"|' $MANIFEST
+          sed -i 's|<activity|<activity android:screenOrientation="portrait"|' $MANIFEST
+          sed -i 's|Theme.AppCompat.Light.NoActionBar|Theme.AppCompat.Light.NoActionBar.Fullscreen|g' $STYLES
+          sed -i 's|Theme.AppCompat.DayNight.NoActionBar|Theme.AppCompat.DayNight.NoActionBar.Fullscreen|g' $STYLES
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FormatingV-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
