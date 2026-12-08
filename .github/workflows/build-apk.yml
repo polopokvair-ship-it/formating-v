@@ -27,8 +27,8 @@ jobs:
       - name: Build Capacitor Android Project
         run: |
           mkdir -p www/css www/js
-          mv www/*.css www/css/ 2>/dev/null || true
-          mv www/*.js www/js/ 2>/dev/null || true
+          [ -d "www/CSS" ] && mv www/CSS www/css
+          [ -d "www/JS" ] && mv www/JS www/js
           npm install
           npx cap init "FormatingV" "com.formatingv.app" --web-dir www
           npx cap add android
