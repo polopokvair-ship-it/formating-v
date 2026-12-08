@@ -37,8 +37,7 @@ jobs:
           STYLES="android/app/src/main/res/values/styles.xml"
           sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <application android:requestLegacyExternalStorage="true"|' $MANIFEST
           sed -i 's|<activity|<activity android:screenOrientation="portrait"|' $MANIFEST
-          sed -i 's|Theme.AppCompat.Light.NoActionBar|Theme.AppCompat.Light.NoActionBar.Fullscreen|g' $STYLES
-          sed -i 's|Theme.AppCompat.DayNight.NoActionBar|Theme.AppCompat.DayNight.NoActionBar.Fullscreen|g' $STYLES
+          sed -i 's|</style>|<item name="android:windowFullscreen">true</item></style>|' $STYLES
 
       - name: Build Debug APK
         run: |
